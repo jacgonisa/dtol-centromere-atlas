@@ -3,7 +3,35 @@
 The atlas serves exactly one species tree at a time. A tree is **frozen** once it is deployed:
 its newick never changes. A new tree is a new file with a new `tree_version`. It is never an edit.
 
-## `paper_325sp_v1` — the published 325-species tree (frozen 2026-11-06, current)
+## `paper_325sp_v1.1`: tips renamed to the annotated assemblies (2026-11-28, current)
+
+| | |
+|---|---|
+| File | `paper_325sp_v1.1.nwk` |
+| md5 of the newick string (whitespace stripped) | `462adc73d6e38e708f1041082c6eee57`. This equals `tree_data.json → meta.newick_md5` |
+| md5 of the file on disk | `269a078ef3f1562fb31f85cb7b9f7117` |
+| Topology, rooting, branch lengths | **identical to `paper_325sp_v1`**. Only 13 tip labels differ. |
+| Why | Tips now name the assemblies that Piotr's centromere-atlas bundles annotate (Zenodo 10.5281/zenodo.24087910; `../sources/zenodo_24087910_te_gene.tsv`), so all 325 IDs match his tables exactly. |
+
+Renamed tips (`.fa` suffix omitted):
+
+| v1 | v1.1 |
+|---|---|
+| mCerEla1.1 | mCerEla1.hap1.2 |
+| idSicFerr1.1 | idSicFerr1.5 |
+| ilThoDeci1.1 | ilThoDeci1.2 |
+| icChrOric1.1 | icChrOric1.2 |
+| icLepMacu1.1 | icLepMacu1.2 |
+| icHalSede1.1 | icHalSede1.2 |
+| xgPatVulg1.1 | xgPatVulg1.2 |
+| xbTriGiga4.1 | xbTriGiga4.2 |
+| jaNemVect1.1 | jaNemVect1.2 |
+| laLemMinu1.hap1.1 | laLemMinu1.hap1.2 |
+| rosCan_S27_v1 | drRosCani1.hap1.1 |
+| daTanVulg1.hap2.1 | daTanVulg1.hap1.1 |
+| cbThuTama2.1 | cbThuTama2.2 |
+
+## `paper_325sp_v1`: the published 325-species tree (frozen 2026-11-06)
 
 | | |
 |---|---|
@@ -23,5 +51,5 @@ The paper analyses (ASR, Pagel's λ, half-lives, calibration QC) all refer to th
 
 1. Build it following `../DATA_SPEC.md` §2. Choose and document the rooting **explicitly**: with more species, a midpoint root can move.
 2. Save it as `frozen/<new_version>.nwk` and add a section above with md5s and the method.
-3. Point `FROZEN` in `build_atlas_data.py` at the new file and md5. Leave `paper_325sp_v1.nwk` in place.
+3. Point `FROZEN` in `build_atlas_data.py` at the new file and md5. Leave the older `.nwk` files in place.
 4. Rebuild, run `validate_tree_data.py`, and deploy.

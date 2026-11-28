@@ -18,7 +18,8 @@ BROAD_COL = {"Vertebrates": "#1565C0", "Invertebrates": "#EF6C00", "Viridiplanta
              "Fungi": "#6A1B9A", "Protists": "#C62828"}
 ARCH_COL = {"Satellite": "#ff006e", "Transposon": "#3a86ff", "Satellite/transposon": "#8338ec",
             "Holocentric": "#fb5609", "Monocentric sequence unknown": "#808080", "Unknown": "#808080"}
-FROZEN_VERSION = {"4b403fa34ad997413d975c9b93d1517b": "paper_325sp_v1"}
+FROZEN_VERSION = {"4b403fa34ad997413d975c9b93d1517b": "paper_325sp_v1",
+                  "462adc73d6e38e708f1041082c6eee57": "paper_325sp_v1.1"}   # v1.1 = v1 with 13 tips relabelled
 TREE_DESC = ("FastSpeciesTree v1.0 (IQ-TREE sensitive), midpoint-rooted, ape::chronos correlated "
              "lambda=0.1, 62 calibrations (over_calib.tsv); branch lengths in million years")
 

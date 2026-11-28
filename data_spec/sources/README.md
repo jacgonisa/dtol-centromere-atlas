@@ -7,4 +7,4 @@
 - `te_bp_sum`: old-style sum of feature lengths. It counts nested features (an intact LTR element, its region and its two LTRs) more than once. It's kept only for comparison.
 - `gene_bp`: union of Helixer genes, introns included.
 
-`refresh_from_authoritative.py` sets `te_mb` = te_bp/1e6, `te_pct` = 100·te_bp/fai_bp, `gene_mb` = gene_bp/1e6 and `gene_pct` = 100·gene_bp/fai_bp. Species are matched by ToLID prefix, the same way as Piotr's satellite tables. Some bundles hold a later assembly version than the tree tip; see the list in the refresh script.
+`refresh_from_authoritative.py` sets `te_mb` = te_bp/1e6, `te_pct` = 100·te_bp/fai_bp, `gene_mb` = gene_bp/1e6 and `gene_pct` = 100·gene_bp/fai_bp. Species are matched by ToLID prefix, the same way as Piotr's satellite tables. Every tree tip (paper_325sp_v1.1) is the bundle assembly, so IDs match exactly.

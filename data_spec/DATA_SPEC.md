@@ -14,7 +14,7 @@ Files in this folder:
 | `tree_data.schema.json` | JSON Schema (draft 2020-12) for `tree_data.json`. Validate with any validator, e.g. `check-jsonschema --schemafile tree_data.schema.json tree_data.json` |
 | `species_manifest.template.tsv` | the per-species input table (one row per species) with 3 real example rows |
 | `tsv/` | **the fill-in template:** `species.tsv`, `cenpa_sequences.tsv`, `sat_families.tsv` (pre-filled with the 325 species), `fields.tsv` (column dictionary), `tsv_to_json.py` (converter). Start here. |
-| `frozen/` | the frozen paper tree (`paper_325sp_v1.nwk`) and `FROZEN.md` (provenance, md5s, how to deploy a new tree) |
+| `frozen/` | the frozen paper tree (`paper_325sp_v1.1.nwk`; v1 kept for provenance) and `FROZEN.md` (provenance, md5s, how to deploy a new tree) |
 | `validate_tree_data.py` | standard-library-only checker: schema-level checks **plus** newick ↔ species-key consistency. `python3 validate_tree_data.py ../tree_data.json` |
 
 ---
@@ -102,7 +102,7 @@ Post-processing, in order:
 Important caveats for automating this:
 
 - **Adding species is a full rebuild, not an incremental insert.** FastSpeciesTree re-selects genes and re-infers everything. Its pseudo-alignment step is cheap enough that this is the intended mode, but **topology can shift**, so node-level results are tied to one tree version.
-- **The paper tree is frozen** (`frozen/paper_325sp_v1.nwk`, see `frozen/FROZEN.md`) until a new tree is deliberately deployed, in some months. All paper analyses (ASR, Pagel's λ, calibration QC) refer to it. Until then, generators must **copy `newick` and `meta` from the frozen tree unchanged** and only regenerate `species` records. `build_atlas_data.py` refuses to run if the frozen tree's md5 changes, and `validate_tree_data.py` checks it too.
+- **The paper tree is frozen** (`frozen/paper_325sp_v1.1.nwk`, see `frozen/FROZEN.md`) until a new tree is deliberately deployed, in some months. All paper analyses (ASR, Pagel's λ, calibration QC) refer to it. Until then, generators must **copy `newick` and `meta` from the frozen tree unchanged** and only regenerate `species` records. `build_atlas_data.py` refuses to run if the frozen tree's md5 changes, and `validate_tree_data.py` checks it too.
 - A new tree gets a new `tree_version` and a new file in `frozen/`; the paper file is never edited.
 
 ---
@@ -111,8 +111,8 @@ Important caveats for automating this:
 
 ```jsonc
 {
-  "meta":    { "tree_version": "paper_325sp_v1", "frozen": true,
-               "newick_md5": "4b403fa34ad997413d975c9b93d1517b",   // md5 of the newick string
+  "meta":    { "tree_version": "paper_325sp_v1.1", "frozen": true,
+               "newick_md5": "462adc73d6e38e708f1041082c6eee57",   // md5 of the newick string
                "tree": "FastSpeciesTree … midpoint-rooted … chronos λ=0.1 …", "schema": "…" },
   "newick":  "((pEimTen1.1.fa:737.30,pxEimPrae1.1.fa:737.30):737.30, ... );",
   "species": {
@@ -132,7 +132,7 @@ sp(tipName) = species[ tipName.replace(/\.fa$/i, '').toLowerCase() ]
 
 So the species key is the **tip label, lower-cased, with any trailing `.fa` removed**. Every tip must have a key, and every key must be a tip (the build drops extra keys). The current tips end in `.fa` for historical reasons. New builds can drop the extension entirely; the same rule still works.
 
-`null` means "not measured / not applicable". A field can also be **absent**: 2 species (`roscan_s27_v1`, `datanvulg1.hap2.1`) currently lack the legacy annotation fields. Treat absent and `null` the same way. Generators should **always emit every key, using `null` when there is no value**.
+`null` means "not measured / not applicable". Treat an absent field and `null` the same way. Generators should **always emit every key, using `null` when there is no value**.
 
 ### 3a. Identity and taxonomy
 

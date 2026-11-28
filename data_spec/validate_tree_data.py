@@ -10,7 +10,7 @@ Checks
   * required fields, types, enums, ranges and colour consistency (see DATA_SPEC.md §3)
   * satellite summaries (n_sat_fam, sat_monomer/totbp/gc) == derived from sat_families
   * n_cenpa == len(cenpa_sequences), cenpa length == len(aa), holocentric => no HOR values
-  * frozen tree: md5(newick) == meta.newick_md5 (paper tree = 4b403fa34ad997413d975c9b93d1517b)
+  * frozen tree: md5(newick) == meta.newick_md5 (paper tree v1.1 = 462adc73d6e38e708f1041082c6eee57)
   * optional: every tip is a species_id in the manifest (include_in_tree == yes)
 Exit code 0 = valid (warnings allowed), 1 = errors found.
 """

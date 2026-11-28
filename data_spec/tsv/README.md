@@ -20,7 +20,7 @@ Rules:
 Convert and check:
 
 ```
-python3 tsv_to_json.py . ../frozen/paper_325sp_v1.nwk tree_data.json
+python3 tsv_to_json.py . ../frozen/paper_325sp_v1.1.nwk tree_data.json
 python3 ../validate_tree_data.py tree_data.json
 ```
 

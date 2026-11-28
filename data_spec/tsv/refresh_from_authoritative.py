@@ -20,7 +20,7 @@ Updates, per species (matched by ToLID prefix):
 
 Everything else (name, taxonomy, genome size/GC, architecture, CENP-A) is left untouched.
 
-Then run:  python3 tsv_to_json.py . ../frozen/paper_325sp_v1.nwk ../../tree_data.json
+Then run:  python3 tsv_to_json.py . ../frozen/paper_325sp_v1.1.nwk ../../tree_data.json
 """
 import csv, re, sys
 from pathlib import Path
@@ -30,7 +30,7 @@ NOV  = Path("/home/jg2070/Desktop/dtol_review_August/November2026_finalsubmissio
 SAT  = NOV/"sat_bp_gc_count_data.csv"
 CF   = NOV/"cen_families_Nov2026.csv"
 pfx  = lambda s: re.sub(r'[0-9].*$', '', str(s).lower())
-ALIAS = {"drroscani": "roscan_s"}        # Rosa canina: new data drRosCani -> atlas id rosCan_S27_v1 (pfx roscan_s)
+ALIAS = {}                               # tree tips use the Zenodo bundle assemblies since paper_325sp_v1.1
 remap = lambda s: ALIAS.get(pfx(s), pfx(s))
 
 # ── satellite families + chromosome length, grouped by species prefix ──
@@ -62,10 +62,7 @@ for row in sp:                                          # hygiene: trimmed text,
     for c in cols: row[c] = row[c].strip()
     row["rep_seq"] = row["rep_seq"].replace("\\n", "").replace("\n", "")
 # ── TE + gene content from the Zenodo bundles (union bp / chromosome length) ──
-# Bundles holding another assembly than the tree tip (same species, matched by prefix as Piotr's
-# satellite tables are): later versions of mCerEla1, idSicFerr1, ilThoDeci1, icChrOric1, icLepMacu1,
-# icHalSede1, xgPatVulg1, xbTriGiga4, jaNemVect1, laLemMinu1, cbThuTama2; daTanVulg1 hap1 (tip is hap2);
-# Rosa canina drRosCani1 for tip rosCan_S27_v1 (ALIAS above).
+# Since paper_325sp_v1.1 every tree tip is the bundle's assembly (exact match).
 TEG = {}
 for r in csv.DictReader(open(HERE.parent/"sources/zenodo_24087910_te_gene.tsv"), delimiter="\t"):
     TEG[remap(r["asm"])] = r
