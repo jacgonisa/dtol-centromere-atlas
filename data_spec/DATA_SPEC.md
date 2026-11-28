@@ -179,8 +179,8 @@ So the species key is the **tip label, lower-cased, with any trailing `.fa` remo
 | `genome_mb` | number | Mb (1 decimal) | ring, dossier | master `genome.bp` / 1e6 |
 | `chrs` | int | chromosome count | ring, dossier | master `chrs` |
 | `genome_gc` | number | % (2 decimals) | ring, dossier | master `genome.gc` |
-| `te_mb`, `te_pct` | number \| null | Mb, % of genome | outer bar, dossier | EDTA annotation |
-| `gene_mb`, `gene_pct` | number \| null | Mb, % of genome | outer bar, dossier | Helixer gene annotation |
+| `te_mb`, `te_pct` | number \| null | Mb, % of chromosome length | outer bar, dossier | filtered EDTA v2, union bp (Zenodo 10.5281/zenodo.24087910) |
+| `gene_mb`, `gene_pct` | number \| null | Mb, % of chromosome length | outer bar, dossier | Helixer v0.3 genes, union bp (same bundles) |
 | `trash_mb`, `trash_pct` | number \| null | Mb, % of genome, all TRASH satellites | *not shown* | TRASH |
 | `stack_pct` | number \| null | % (≈ te + gene + trash; can exceed 100 because of overlaps) | *not shown* | derived |
 

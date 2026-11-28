@@ -14,10 +14,10 @@ species	cen_mb	float	no	Mb	centromere size	centromere-length table
 species	rep_seq	string	no	DNA, 591 bp, one line (no line breaks)	representative satellite sequence (591-bp stretch, not a monomer)	legacy TRASH; cleared when Piotr marks satellite==FALSE
 species	hor_regimentation	float	no	0-100; leave blank for Holocentric	HOR regimentation, dominant family	Piotr cen_families_Nov2026.csv regimentation_score (dominant = highest count_total)
 species	hor_score	float	no	%; leave blank for Holocentric	HOR score, dominant family	Piotr cen_families_Nov2026.csv HOR_score (dominant = highest count_total)
-species	te_mb	float	no	Mb	transposon content	EDTA
-species	te_pct	float	no	% of genome	transposon content	EDTA
-species	gene_mb	float	no	Mb	gene content	Helixer
-species	gene_pct	float	no	% of genome	gene content	Helixer
+species	te_mb	float	no	Mb	transposon content: union of filtered EDTA v2 features (overlaps merged)	Zenodo 10.5281/zenodo.24087910 bundles (data_spec/sources/zenodo_24087910_te_gene.tsv)
+species	te_pct	float	no	% of chromosome length	transposon content: 100 x te_bp / fai_bp	Zenodo 10.5281/zenodo.24087910 bundles (data_spec/sources/zenodo_24087910_te_gene.tsv)
+species	gene_mb	float	no	Mb	gene content: union of Helixer v0.3 genes, introns included	Zenodo 10.5281/zenodo.24087910 bundles (data_spec/sources/zenodo_24087910_te_gene.tsv)
+species	gene_pct	float	no	% of chromosome length	gene content: 100 x gene_bp / fai_bp	Zenodo 10.5281/zenodo.24087910 bundles (data_spec/sources/zenodo_24087910_te_gene.tsv)
 species	trash_mb	float	no	Mb	all TRASH satellites (not shown in app)	TRASH
 species	trash_pct	float	no	% of genome	all TRASH satellites (not shown in app)	TRASH
 species	stack_pct	float	no	%	approx. te + gene + trash (not shown in app)	derived

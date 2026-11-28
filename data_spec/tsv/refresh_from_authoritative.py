@@ -14,8 +14,11 @@ Updates, per species (matched by ToLID prefix):
                                  sat_pct and rep_seq cleared (no centromeric satellite)
                       hor_regimentation, hor_score  (dominant family; blank for Holocentric)
 
-Everything else (name, taxonomy, genome size/GC, architecture, CENP-A, TE%/gene% from Charla's
-EDTA+Helixer annotation) is left untouched — those are not part of Piotr's tables.
+  te_mb, te_pct, gene_mb, gene_pct  from the Zenodo annotation bundles (doi:10.5281/zenodo.24087910),
+                      ../sources/zenodo_24087910_te_gene.tsv: union bp of filtered EDTA v2 / Helixer v0.3
+                      features (overlaps merged) over the bundle's chromosome length (fai_bp)
+
+Everything else (name, taxonomy, genome size/GC, architecture, CENP-A) is left untouched.
 
 Then run:  python3 tsv_to_json.py . ../frozen/paper_325sp_v1.nwk ../../tree_data.json
 """
@@ -58,6 +61,22 @@ cols = list(sp[0].keys())
 for row in sp:                                          # hygiene: trimmed text, unwrapped sequences
     for c in cols: row[c] = row[c].strip()
     row["rep_seq"] = row["rep_seq"].replace("\\n", "").replace("\n", "")
+# ── TE + gene content from the Zenodo bundles (union bp / chromosome length) ──
+# Bundles holding another assembly than the tree tip (same species, matched by prefix as Piotr's
+# satellite tables are): later versions of mCerEla1, idSicFerr1, ilThoDeci1, icChrOric1, icLepMacu1,
+# icHalSede1, xgPatVulg1, xbTriGiga4, jaNemVect1, laLemMinu1, cbThuTama2; daTanVulg1 hap1 (tip is hap2);
+# Rosa canina drRosCani1 for tip rosCan_S27_v1 (ALIAS above).
+TEG = {}
+for r in csv.DictReader(open(HERE.parent/"sources/zenodo_24087910_te_gene.tsv"), delimiter="\t"):
+    TEG[remap(r["asm"])] = r
+n_te = 0
+for row in sp:
+    t = TEG.get(pfx(row["species_id"]))
+    if not t: continue
+    L = float(t["fai_bp"])
+    row["te_mb"], row["te_pct"] = round(int(t["te_bp"])/1e6, 2), round(100*int(t["te_bp"])/L, 2)
+    row["gene_mb"], row["gene_pct"] = round(int(t["gene_bp"])/1e6, 2), round(100*int(t["gene_bp"])/L, 2)
+    n_te += 1
 n_sat = n_hor = n_clear = 0
 for row in sp:
     p = pfx(row["species_id"])
@@ -90,5 +109,6 @@ with open(HERE/"sat_families.tsv", "w", newline="") as f:
             nrows += 1
 
 print(f"species.tsv: sat_pct set for {n_sat} spp, HOR set for {n_hor} spp (non-holo, dominant family)")
+print(f"species.tsv: TE/gene content from Zenodo bundles for {n_te} spp")
 print(f"species.tsv: cleared legacy sat_pct/rep_seq for {n_clear} spp Piotr marks satellite==FALSE")
 print(f"sat_families.tsv: {nrows} family rows across {len(fams)} species")
