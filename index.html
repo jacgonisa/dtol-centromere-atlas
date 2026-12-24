@@ -93,6 +93,8 @@ body.resizing { cursor:col-resize; user-select:none; }
 .seg.sat { background:#ff006e; }
 .seg.te { background:#3a86ff; }
 .seg.gene { background:#2E7D32; }
+.te-classes { padding:0 14px 4px; font-size:10.5px; }
+.te-classes summary { cursor:pointer; color:#3949ab; padding:3px 0; }
 .mini-note { padding:2px 14px 7px; font-size:9.5px; color:#777; line-height:1.35; }
 
 /* tree */
@@ -151,7 +153,12 @@ body.resizing { cursor:col-resize; user-select:none; }
     <div class="li"><div class="sq" style="background:#6a040f"></div>≥4</div>
     <div class="lh">Outer bars</div>
     <div class="li"><div class="sq" style="background:#ff006e;opacity:.8"></div>Satellite % genome</div>
-    <div class="li"><div class="sq" style="background:#3a86ff;opacity:.8"></div>Transposon % genome</div>
+    <div class="li"><div class="sq" style="background:#3a86ff;opacity:.8"></div>Transposon % genome, by group:</div>
+    <div class="li" style="padding-left:12px"><div class="sq" style="background:#0b3d91;opacity:.8"></div>Class I LTR</div>
+    <div class="li" style="padding-left:12px"><div class="sq" style="background:#3a86ff;opacity:.8"></div>Class I non-LTR</div>
+    <div class="li" style="padding-left:12px"><div class="sq" style="background:#00a6c8;opacity:.8"></div>Class II TIR</div>
+    <div class="li" style="padding-left:12px"><div class="sq" style="background:#7fd3e6;opacity:.8"></div>Class II other</div>
+    <div class="li" style="padding-left:12px"><div class="sq" style="background:#a3aec2;opacity:.8"></div>Other TEs</div>
     <div class="li"><div class="sq" style="background:#2E7D32;opacity:.8"></div>Gene % genome</div>
     <div class="li">
       <svg width="9" height="9"><defs><linearGradient id="lg"><stop offset="0" stop-color="#e3f2fd"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs><rect width="9" height="9" fill="url(#lg)"/></svg>
@@ -370,6 +377,21 @@ const broadBg = {
 const cenpaCol = ['#eeeeee','#ffd166','#f77f00','#d62828','#6a040f'];
 const monomerScale = d3.scaleSequential([50,2500], d3.interpolateBlues);
 const genomeStackMax = 125; // percent; rounded observed max from the figure workflow
+/* TE groups (Piotr's CAP TE summary). The TE segment is split in proportion to group bp, so the
+   segments add up to te_pct (group unions overlap slightly, so their raw sum can be a little higher). */
+const TE_GROUPS = [
+  {key:'class I LTR',     label:'Class I LTR',     col:'#0b3d91'},
+  {key:'class I non-LTR', label:'Class I non-LTR', col:'#3a86ff'},
+  {key:'class II TIR',    label:'Class II TIR',    col:'#00a6c8'},
+  {key:'class II other',  label:'Class II other',  col:'#7fd3e6'},
+  {key:'other TEs',       label:'Other TEs',       col:'#a3aec2'}];
+function teSplit(s2){            // -> [{key,label,col,pct (share of te_pct), raw (group % of chromosomes)}]
+  const te=+s2.te_pct||0, gs=s2.te_groups||[];
+  const tot=gs.reduce((a,g)=>a+g.pct,0);
+  if(!gs.length||!tot) return te?[{key:'te',label:'Transposons',col:'#3a86ff',pct:te,raw:te}]:[];
+  return TE_GROUPS.map(G=>{ const g=gs.find(x=>x.group===G.key); const raw=g?g.pct:0;
+    return {...G,pct:te*raw/tot,raw}; });
+}
 
 /* ── main ──────────────────────────────────────────────────────────────────── */
 const view = new URLSearchParams(window.location.search).get('view') || 'all';
@@ -520,10 +542,9 @@ fetch('tree_data.json?v=' + Date.now())
       const scale=14/genomeStackMax;
       let r=Ro2;
       const sat=(+s2.sat_pct||0)*scale;
-      const te=(+s2.te_pct||0)*scale;
       const gene=(+s2.gene_pct||0)*scale;
       radialSegment(d.theta,r,sat,'#ff006e'); r+=sat;
-      radialSegment(d.theta,r,te,'#3a86ff'); r+=te;
+      teSplit(s2).forEach(g=>{ const len=g.pct*scale; radialSegment(d.theta,r,len,g.col); r+=len; });
       radialSegment(d.theta,r,gene,'#2E7D32');
     });
 
@@ -781,11 +802,23 @@ fetch('tree_data.json?v=' + Date.now())
             <span class="lbl">Stacked genome %</span>
             <div class="stackbar">
               <div class="seg sat" style="width:${Math.min((+s2.sat_pct||0)/genomeStackMax*100,100)}%"></div>
-              <div class="seg te" style="width:${Math.min((+s2.te_pct||0)/genomeStackMax*100,100)}%"></div>
+              ${teSplit(s2).map(g=>`<div class="seg" title="${g.label}" style="background:${g.col};width:${Math.min(g.pct/genomeStackMax*100,100)}%"></div>`).join('')}
               <div class="seg gene" style="width:${Math.min((+s2.gene_pct||0)/genomeStackMax*100,100)}%"></div>
             </div>
           </div>
-          <div class="mini-note">Magenta satellite, blue EDTA transposon, green genes. Scale capped at ${genomeStackMax}% because annotations can overlap.</div>`:''}
+          <div class="mini-note">Magenta satellite, blues transposons by group (legend), green genes. Scale capped at ${genomeStackMax}% because annotations can overlap.</div>`:''}
+          ${(s2.te_groups&&s2.te_groups.length)?`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px">
+            <span class="lbl">Transposons by group <span style="font-weight:400;color:#888">(% of chromosome length)</span></span>
+            ${teSplit(s2).map(g=>`<div style="display:flex;align-items:center;gap:6px;font-size:10.5px">
+              <span style="width:92px;flex:none">${g.label}</span>
+              <span style="flex:1;height:6px;background:#eee;border-radius:3px;overflow:hidden"><span style="display:block;height:6px;width:${Math.min(g.raw/Math.max(...(s2.te_groups.map(x=>x.pct)),1e-9)*100,100)}%;background:${g.col}"></span></span>
+              <span style="width:44px;text-align:right;flex:none">${g.raw.toFixed(1)}%</span></div>`).join('')}
+          </div>
+          <details class="te-classes"><summary>TE classes (${(s2.te_classes||[]).filter(c=>c.bp>0).length})</summary>
+            <table class="fam-table"><tr><th>Class</th><th>Group</th><th>Mb</th><th>%</th></tr>
+            ${(s2.te_classes||[]).filter(c=>c.bp>0).slice().sort((a,b)=>b.bp-a.bp).map(c=>`<tr><td>${esc(c.class)}</td><td style="color:#666">${esc(c.group)}</td><td>${(c.bp/1e6).toFixed(2)}</td><td>${c.pct.toFixed(2)}</td></tr>`).join('')}
+            </table></details>
+          <div class="mini-note">Transposons: union of CAP TE classes 1–13 (overlaps merged), CAP TE summary (Dec 2026). Genes: Helixer v0.3.</div>`:''}
         </div>
 
         <div class="section">

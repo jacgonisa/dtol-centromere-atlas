@@ -6,6 +6,7 @@ Three tab-separated tables, **pre-filled with the current 325 species**. Use the
 |---|---|---|
 | `species.tsv` | species (22 columns) | `species_id` |
 | `cenpa_sequences.tsv` | CENP-A/CENH3 protein (0..n per species) | `species_id` + `id` |
+| `te_composition.tsv` | TE group (5) and TE class (13) per species, written by `refresh_from_authoritative.py` from Piotr's CAP TE summary | `species_id` + `level` + `group` + `class` |
 | `sat_families.tsv` | satellite family: list **all** of them (0..n per species) | `species_id` + `fam` |
 | `fields.tsv` | column of the three tables above | `table` + `column` |
 

@@ -14,8 +14,8 @@ species	cen_mb	float	no	Mb	centromere size	centromere-length table
 species	rep_seq	string	no	DNA, 591 bp, one line (no line breaks)	representative satellite sequence (591-bp stretch, not a monomer)	legacy TRASH; cleared when Piotr marks satellite==FALSE
 species	hor_regimentation	float	no	0-100; leave blank for Holocentric	HOR regimentation, dominant family	Piotr cen_families_Nov2026.csv regimentation_score (dominant = highest count_total)
 species	hor_score	float	no	%; leave blank for Holocentric	HOR score, dominant family	Piotr cen_families_Nov2026.csv HOR_score (dominant = highest count_total)
-species	te_mb	float	no	Mb	transposon content: union of filtered EDTA v2 features (overlaps merged)	Zenodo 10.5281/zenodo.24087910 bundles (data_spec/sources/zenodo_24087910_te_gene.tsv)
-species	te_pct	float	no	% of chromosome length	transposon content: 100 x te_bp / fai_bp	Zenodo 10.5281/zenodo.24087910 bundles (data_spec/sources/zenodo_24087910_te_gene.tsv)
+species	te_mb	float	no	Mb	transposon content: union bp of CAP TE classes 1-13 (overlaps merged)	Piotr CAP TE summary 24 Dec 2026 (data_spec/sources/cap_te_classes_20261224.tsv)
+species	te_pct	float	no	% of chromosome length	transposon content: CAP "all TEs (CAP classes 1-13)" pct_of_chromosome_length	Piotr CAP TE summary 24 Dec 2026 (data_spec/sources/cap_te_classes_20261224.tsv)
 species	gene_mb	float	no	Mb	gene content: union of Helixer v0.3 genes, introns included	Zenodo 10.5281/zenodo.24087910 bundles (data_spec/sources/zenodo_24087910_te_gene.tsv)
 species	gene_pct	float	no	% of chromosome length	gene content: 100 x gene_bp / fai_bp	Zenodo 10.5281/zenodo.24087910 bundles (data_spec/sources/zenodo_24087910_te_gene.tsv)
 species	trash_mb	float	no	Mb	all TRASH satellites (not shown in app)	TRASH
@@ -31,3 +31,9 @@ sat_families	bp	int	yes	bp	total bp = n x mean monomer length	computed: satellit
 sat_families	width	int	yes	bp	monomer length (mean, rounded)	Piotr satellite.mean.length
 sat_families	gc	float	yes	%, 0-100	family GC	Piotr satellite.GC
 sat_families	trash_fam	string	no	TRASH class, e.g. 186_1	TRASH family ID; join key to the HOR table (cen_families.csv TRASH_new_class)	Piotr trash.name; joins cen_families_Nov2026.csv TRASH_new_class
+te_composition	species_id	string	yes	must exist in species.tsv	one row per TE group and per TE class (CAP classes 1-13)	
+te_composition	level	enum	yes	group | class	group = the 5 higher-level groups; class = the 13 CAP TE classes	Piotr CAP TE summary 24 Dec 2026 (data_spec/sources/cap_te_classes_20261224.tsv)
+te_composition	group	enum	yes	class I LTR | class I non-LTR | class II TIR | class II other | other TEs	TE group (for a class row: the group it belongs to)	Piotr CAP TE summary 24 Dec 2026 (data_spec/sources/cap_te_classes_20261224.tsv)
+te_composition	class	string	no	e.g. Gypsy, Copia, LINE, SINE, TIR; blank on group rows	CAP TE class	Piotr CAP TE summary 24 Dec 2026 (data_spec/sources/cap_te_classes_20261224.tsv)
+te_composition	bp	int	yes	bp	union bp (overlaps merged) of the group or class	Piotr CAP TE summary 24 Dec 2026 (data_spec/sources/cap_te_classes_20261224.tsv)
+te_composition	pct	float	yes	% of chromosome length	100 x bp / chromosome length	Piotr CAP TE summary 24 Dec 2026 (data_spec/sources/cap_te_classes_20261224.tsv) pct_of_chromosome_length

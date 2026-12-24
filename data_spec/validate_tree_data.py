@@ -107,6 +107,15 @@ def main(argv):
         if not fams and r.get("sat_pct"): E(f"{k}: sat_pct={r['sat_pct']} but no centromeric satellite families (ghost ring segment)")
         if not fams and r.get("rep_seq"): E(f"{k}: rep_seq set but no centromeric satellite families")
         if r.get("rep_seq") and not re.fullmatch(r"[ACGTNacgtn]+", r["rep_seq"]): E(f"{k}: rep_seq must be one line of DNA (no line breaks/spaces)")
+        tg, tcl = r.get("te_groups") or [], r.get("te_classes") or []
+        for e in tg + tcl:
+            if not {"group", "bp", "pct"} <= set(e): E(f"{k}: TE composition entry missing group/bp/pct"); continue
+            if not (0 <= e["pct"] <= 100): E(f"{k}: TE {e['group']} pct={e['pct']} outside 0-100")
+        if tg and r.get("te_pct") is not None:
+            gs = sum(e["pct"] for e in tg)
+            if gs + 0.01 < r["te_pct"]: E(f"{k}: TE groups sum to {gs:.2f}% < te_pct {r['te_pct']} (groups are unions, so they can only overlap upwards)")
+            elif gs > r["te_pct"] + 2: W(f"{k}: TE groups sum to {gs:.2f}%, more than 2 points above te_pct {r['te_pct']} (overlap between groups)")
+        if r.get("te_pct") and not tg: W(f"{k}: te_pct set but no te_groups")
         for f in ("name", "satellite1", "taxa1"):
             if isinstance(r.get(f), str) and r[f] != r[f].strip(): W(f"{k}: '{f}' has leading/trailing whitespace")
         if not fams and r.get("arch") in ("Satellite", "Satellite/transposon"):

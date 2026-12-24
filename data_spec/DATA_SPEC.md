@@ -179,7 +179,9 @@ So the species key is the **tip label, lower-cased, with any trailing `.fa` remo
 | `genome_mb` | number | Mb (1 decimal) | ring, dossier | master `genome.bp` / 1e6 |
 | `chrs` | int | chromosome count | ring, dossier | master `chrs` |
 | `genome_gc` | number | % (2 decimals) | ring, dossier | master `genome.gc` |
-| `te_mb`, `te_pct` | number \| null | Mb, % of chromosome length | outer bar, dossier | filtered EDTA v2, union bp (Zenodo 10.5281/zenodo.24087910) |
+| `te_mb`, `te_pct` | number \| null | Mb, % of chromosome length | outer bar, dossier | CAP TE summary (Piotr, Dec 2026): union bp of CAP TE classes 1–13 |
+| `te_groups` | array of `{group, bp, pct}` | bp, % of chromosome length | outer bar split by group, dossier | same; 5 groups: class I LTR, class I non-LTR, class II TIR, class II other, other TEs |
+| `te_classes` | array of `{group, class, bp, pct}` | bp, % of chromosome length | dossier table | same; the 13 CAP TE classes |
 | `gene_mb`, `gene_pct` | number \| null | Mb, % of chromosome length | outer bar, dossier | Helixer v0.3 genes, union bp (same bundles) |
 | `trash_mb`, `trash_pct` | number \| null | Mb, % of genome, all TRASH satellites | *not shown* | TRASH |
 | `stack_pct` | number \| null | % (≈ te + gene + trash; can exceed 100 because of overlaps) | *not shown* | derived |

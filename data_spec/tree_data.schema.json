@@ -318,6 +318,75 @@
             "null"
           ],
           "description": "~te+gene+trash % (not shown)"
+        },
+        "te_groups": {
+          "type": "array",
+          "description": "TE content by group (union bp, % of chromosome length); CAP TE summary",
+          "items": {
+            "type": "object",
+            "required": [
+              "group",
+              "bp",
+              "pct"
+            ],
+            "properties": {
+              "group": {
+                "enum": [
+                  "class I LTR",
+                  "class I non-LTR",
+                  "class II TIR",
+                  "class II other",
+                  "other TEs"
+                ]
+              },
+              "bp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        },
+        "te_classes": {
+          "type": "array",
+          "description": "TE content by CAP class 1-13 (union bp, % of chromosome length)",
+          "items": {
+            "type": "object",
+            "required": [
+              "group",
+              "class",
+              "bp",
+              "pct"
+            ],
+            "properties": {
+              "group": {
+                "enum": [
+                  "class I LTR",
+                  "class I non-LTR",
+                  "class II TIR",
+                  "class II other",
+                  "other TEs"
+                ]
+              },
+              "bp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "class": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     }

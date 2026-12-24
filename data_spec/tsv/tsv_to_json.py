@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TSV tables -> tree_data.json for the DToL Centromere Atlas.  Standard library only.
 
-    python3 tsv_to_json.py <dir with species.tsv, cenpa_sequences.tsv, sat_families.tsv> \
+    python3 tsv_to_json.py <dir with species.tsv, cenpa_sequences.tsv, sat_families.tsv[, te_composition.tsv]> \
                            <frozen tree .nwk> <out tree_data.json>
 
 Column types come from fields.tsv (same folder as this script). Empty cell = null.
@@ -18,6 +18,7 @@ BROAD_COL = {"Vertebrates": "#1565C0", "Invertebrates": "#EF6C00", "Viridiplanta
              "Fungi": "#6A1B9A", "Protists": "#C62828"}
 ARCH_COL = {"Satellite": "#ff006e", "Transposon": "#3a86ff", "Satellite/transposon": "#8338ec",
             "Holocentric": "#fb5609", "Monocentric sequence unknown": "#808080", "Unknown": "#808080"}
+TE_GROUPS = ["class I LTR", "class I non-LTR", "class II TIR", "class II other", "other TEs"]
 FROZEN_VERSION = {"4b403fa34ad997413d975c9b93d1517b": "paper_325sp_v1",
                   "462adc73d6e38e708f1041082c6eee57": "paper_325sp_v1.1"}   # v1.1 = v1 with 13 tips relabelled
 TREE_DESC = ("FastSpeciesTree v1.0 (IQ-TREE sensitive), midpoint-rooted, ape::chronos correlated "
@@ -74,6 +75,21 @@ def main(src, tree, out):
         if k not in species: sys.exit(f"sat_families: unknown species_id {k}")
         species[k]["sat_families"].append(r)
 
+    for r in species.values(): r["te_groups"], r["te_classes"] = [], []
+    tc = src / "te_composition.tsv"
+    if tc.exists():
+        for r in read(tc, "te_composition"):
+            k = r.pop("species_id").lower()
+            if k not in species: sys.exit(f"te_composition: unknown species_id {k}")
+            if r["group"] not in TE_GROUPS: sys.exit(f"te_composition: {k} group '{r['group']}' not in {TE_GROUPS}")
+            lvl = r.pop("level")
+            if lvl == "group": r.pop("class"); species[k]["te_groups"].append(r)
+            elif lvl == "class": species[k]["te_classes"].append(r)
+            else: sys.exit(f"te_composition: {k} level '{lvl}' must be group or class")
+        for r in species.values():
+            r["te_groups"].sort(key=lambda x: TE_GROUPS.index(x["group"]))
+            r["te_classes"].sort(key=lambda x: (TE_GROUPS.index(x["group"]), -x["bp"]))
+
     for r in species.values():                       # satellite summaries derive from the families
         f = sorted(r["sat_families"], key=lambda x: (-x["n"], -x["bp"]))
         r["sat_families"] = f
@@ -90,6 +106,7 @@ def main(src, tree, out):
          "newick": newick, "species": {k: species[k] for k in keys}}
     json.dump(D, open(out, "w"))
     print(f"{len(keys)} species, {sum(len(s['cenpa_sequences']) for s in species.values())} CENP-A seqs, "
+          f"{sum(len(s['te_classes']) for s in species.values())} TE class rows, "
           f"{sum(len(s['sat_families']) for s in species.values())} sat families, tree {D['meta']['tree_version']} -> {out}")
 
 

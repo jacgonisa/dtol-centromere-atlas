@@ -14,9 +14,11 @@ Updates, per species (matched by ToLID prefix):
                                  sat_pct and rep_seq cleared (no centromeric satellite)
                       hor_regimentation, hor_score  (dominant family; blank for Holocentric)
 
-  te_mb, te_pct, gene_mb, gene_pct  from the Zenodo annotation bundles (doi:10.5281/zenodo.24087910),
-                      ../sources/zenodo_24087910_te_gene.tsv: union bp of filtered EDTA v2 / Helixer v0.3
-                      features (overlaps merged) over the bundle's chromosome length (fai_bp)
+  te_mb, te_pct      Piotr's CAP TE summary (24 Dec 2026), ../sources/cap_te_classes_20261224.tsv:
+                      union bp of CAP TE classes 1-13 over chromosome length
+  te_composition.tsv  the same file: 5 TE groups + 13 TE classes per species (union bp, % chromosome length)
+  gene_mb, gene_pct   Zenodo annotation bundles (doi:10.5281/zenodo.24087910),
+                      ../sources/zenodo_24087910_te_gene.tsv: union bp of Helixer v0.3 genes / fai_bp
 
 Everything else (name, taxonomy, genome size/GC, architecture, CENP-A) is left untouched.
 
@@ -61,7 +63,7 @@ cols = list(sp[0].keys())
 for row in sp:                                          # hygiene: trimmed text, unwrapped sequences
     for c in cols: row[c] = row[c].strip()
     row["rep_seq"] = row["rep_seq"].replace("\\n", "").replace("\n", "")
-# ── TE + gene content from the Zenodo bundles (union bp / chromosome length) ──
+# ── gene content from the Zenodo bundles (union bp / chromosome length) ──
 # Since paper_325sp_v1.1 every tree tip is the bundle's assembly (exact match).
 TEG = {}
 for r in csv.DictReader(open(HERE.parent/"sources/zenodo_24087910_te_gene.tsv"), delimiter="\t"):
@@ -71,9 +73,30 @@ for row in sp:
     t = TEG.get(pfx(row["species_id"]))
     if not t: continue
     L = float(t["fai_bp"])
-    row["te_mb"], row["te_pct"] = round(int(t["te_bp"])/1e6, 2), round(100*int(t["te_bp"])/L, 2)
     row["gene_mb"], row["gene_pct"] = round(int(t["gene_bp"])/1e6, 2), round(100*int(t["gene_bp"])/L, 2)
+
+# ── TE content + composition from Piotr's CAP TE summary (union bp, 24 Dec 2026) ──
+# ../sources/cap_te_classes_20261224.tsv = his <species_id>_CAP_TE_classes.csv files stacked.
+# te_mb / te_pct = row "all TEs (CAP classes 1-13)"; te_composition.tsv = his 5 groups + 13 TE classes.
+CAP_TE = {}
+for r in csv.DictReader(open(HERE.parent/"sources/cap_te_classes_20261224.tsv"), delimiter="\t"):
+    CAP_TE.setdefault(r["species_id"], []).append(r)
+TE_CLASSES = {str(i) for i in range(1, 14)}             # CAP classes 1-13 are TEs (14 likely not TEs, 15 satellites)
+comp = []
+for row in sp:
+    R = CAP_TE.get(row["species_id"])
+    if not R: row["te_mb"] = row["te_pct"] = ""; continue
+    tot = next(r for r in R if r["level"] == "total" and r["group"].startswith("all TEs"))
+    row["te_mb"], row["te_pct"] = round(int(tot["bp"])/1e6, 2), round(float(tot["pct_of_chromosome_length"]), 2)
+    for r in R:
+        if r["level"] == "group" or (r["level"] == "class" and r["CAP_class"] in TE_CLASSES):
+            comp.append({"species_id": row["species_id"], "level": r["level"], "group": r["group"],
+                         "class": r["class"] if r["level"] == "class" else "", "bp": int(r["bp"]),
+                         "pct": round(float(r["pct_of_chromosome_length"]), 3)})
     n_te += 1
+with open(HERE/"te_composition.tsv", "w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=["species_id","level","group","class","bp","pct"], delimiter="\t",
+                       lineterminator="\n"); w.writeheader(); w.writerows(comp)
 n_sat = n_hor = n_clear = 0
 for row in sp:
     p = pfx(row["species_id"])
@@ -106,6 +129,6 @@ with open(HERE/"sat_families.tsv", "w", newline="") as f:
             nrows += 1
 
 print(f"species.tsv: sat_pct set for {n_sat} spp, HOR set for {n_hor} spp (non-holo, dominant family)")
-print(f"species.tsv: TE/gene content from Zenodo bundles for {n_te} spp")
+print(f"species.tsv: genes from Zenodo bundles; TE content + te_composition.tsv ({len(comp)} rows) from CAP TE summary for {n_te} spp")
 print(f"species.tsv: cleared legacy sat_pct/rep_seq for {n_clear} spp Piotr marks satellite==FALSE")
 print(f"sat_families.tsv: {nrows} family rows across {len(fams)} species")
