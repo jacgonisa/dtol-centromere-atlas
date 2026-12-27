@@ -17,8 +17,9 @@ Updates, per species (matched by ToLID prefix):
   te_mb, te_pct      Piotr's CAP TE summary (24 Dec 2026), ../sources/cap_te_classes_20261224.tsv:
                       union bp of CAP TE classes 1-13 over chromosome length
   te_composition.tsv  the same file: 5 TE groups + 13 TE classes per species (union bp, % chromosome length)
-  gene_mb, gene_pct   Zenodo annotation bundles (doi:10.5281/zenodo.24087910),
-                      ../sources/zenodo_24087910_te_gene.tsv: union bp of Helixer v0.3 genes / fai_bp
+  gene_mb, gene_pct   Zenodo annotation bundles (record 25415517, archive re-uploaded 26 Dec 2026;
+                      concept doi:10.5281/zenodo.24087909), ../sources/zenodo_25415517_te_gene.tsv:
+                      union bp of Helixer v0.3 genes / fai_bp
 
 Everything else (name, taxonomy, genome size/GC, architecture, CENP-A) is left untouched.
 
@@ -66,7 +67,7 @@ for row in sp:                                          # hygiene: trimmed text,
 # ── gene content from the Zenodo bundles (union bp / chromosome length) ──
 # Since paper_325sp_v1.1 every tree tip is the bundle's assembly (exact match).
 TEG = {}
-for r in csv.DictReader(open(HERE.parent/"sources/zenodo_24087910_te_gene.tsv"), delimiter="\t"):
+for r in csv.DictReader(open(HERE.parent/"sources/zenodo_25415517_te_gene.tsv"), delimiter="\t"):
     TEG[remap(r["asm"])] = r
 n_te = 0
 for row in sp:
